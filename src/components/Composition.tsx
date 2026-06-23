@@ -52,7 +52,7 @@ const TRACK_HT = 6;
 const BAR_HT = 2.5;
 const TOP = `${(BAR_HT * 16) / 2 - 3}px`;
 const LEFT = `${PAD + PLAY_BTN_WD + GAP}px`;
-const FALLBACK_CANVAS_BG = '#191919';
+const CANVAS_BG = '#F9FBFD'; // '#F4FDFF';
 
 // Get the device pixel ratio, falling back to 1.
 const dpr = window.devicePixelRatio || 1;
@@ -171,13 +171,14 @@ const Composition = ({
       // Scale all drawing operations by the dpr, so you don't have to worry about the difference.
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle =
-        (showBackground && renderColors && palette[backgroundIndex]) ||
-        FALLBACK_CANVAS_BG;
+      // ctx.fillStyle =
+      //   (showBackground && renderColors && palette[backgroundIndex]) ||
+      //   CANVAS_BG;
+      ctx.fillStyle = CANVAS_BG;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      fanBlades.forEach((fb) => {
-        fb.render(ctx, palette, renderColors);
-      });
+      // fanBlades.forEach((fb) => {
+      //   fb.render(ctx, palette, renderColors);
+      // });
     }
   };
 
@@ -256,7 +257,7 @@ const Composition = ({
 
     const backgroundColor =
       (showBackground && renderColors && palette[backgroundIndex]) ||
-      FALLBACK_CANVAS_BG;
+      CANVAS_BG;
 
     const newJobId = generateId();
 

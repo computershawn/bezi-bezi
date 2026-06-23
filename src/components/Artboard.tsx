@@ -9,19 +9,23 @@ import Composition from './Composition';
 const Artboard = ({
   backgroundIndex,
   beziCtrlPts,
+  beziCtrlPts1,
   bgChecked,
   colorChecked,
   compIndex,
   palette,
   setBeziCtrlPts,
+  setBeziCtrlPts1,
 }: {
   backgroundIndex: number;
+  beziCtrlPts1: CtrlPoint[];
   beziCtrlPts: CtrlPoint[];
   bgChecked: boolean;
   colorChecked: boolean;
   compIndex: number;
   palette: ColorArray;
   setBeziCtrlPts: (points: CtrlPoint[]) => void;
+  setBeziCtrlPts1: (points: CtrlPoint[]) => void;
 }) => {
   const bezierSplinePoints = useMemo(() => {
     const getBezierSegmentPoints = (
@@ -89,8 +93,9 @@ const Artboard = ({
       />
       <BeziControls
         comp={comp}
-        points={beziCtrlPts}
+        points={[beziCtrlPts, beziCtrlPts1]}
         setBeziCtrlPts={setBeziCtrlPts}
+        setBeziCtrlPts1={setBeziCtrlPts1}
       />
     </>
   );
