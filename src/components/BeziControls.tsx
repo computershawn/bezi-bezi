@@ -139,7 +139,8 @@ const BeziControls = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const prevCompIdRef = useRef<string | null | undefined>(undefined);
   const [offsets, setOffsets] = useState({ x: 0, y: 0 });
-  const [dragIndex, setDragIndex] = useState(-1);
+  const [dragTings, setDragTings] = useState({ index: -1, group: -1 });
+  const [currentDragRadius, setCurrentDragRadius] = useState(100);
   const [hoverPoint, setHoverPoint] = useState({ group: -1, index: -1 });
   const [childDeltas, setChildDeltas] = useState({ x: 0, y: 0 });
   const { comps, loadingComps, pathsChecked } = useControls();
@@ -218,7 +219,7 @@ const BeziControls = ({
 
   // Temporarily hard-code control point placement
   useEffect(() => {
-  if (userHasNoComps && points[0].length === 0 && points[1].length === 0) {
+    if (userHasNoComps && points[0].length === 0 && points[1].length === 0) {
       setBeziCtrlPts([blep0, blep1]);
     }
   }, [userHasNoComps, points, setBeziCtrlPts]);
@@ -238,16 +239,18 @@ const BeziControls = ({
             ctx.stroke();
             ctx.fill();
           }
+          const movingSelected =
+            i === dragTings.index && groupIndex === dragTings.group;
+
           // Circle around anchors and control points
           ctx.strokeStyle = '#00ffff';
-          ctx.fillStyle = '#00ffffff';
+          ctx.fillStyle = pt.child ? '#00ffff' : '#00ffff40';
           ctx.beginPath();
           ctx.arc(pt.x, pt.y, POINT_RADIUS, 0, 2 * Math.PI);
           ctx.stroke();
-          if (pt.child !== null) {
-            ctx.fill();
-          }
-          if (pt.child !== null) {
+          ctx.fill();
+
+          if (pt.child) {
             // Circle from anchor to control point
             const childIndex = pt.child[0];
             const px = pt.x;
@@ -256,10 +259,13 @@ const BeziControls = ({
             const child0y = points[groupIndex][childIndex].y;
             const dx = px - child0x;
             const dy = py - child0y;
-            const r = Math.sqrt(dx * dx + dy * dy);
+            const radius = movingSelected
+              ? currentDragRadius
+              : Math.sqrt(dx * dx + dy * dy);
+
             ctx.strokeStyle = '#00000020';
             ctx.beginPath();
-            ctx.arc(px, py, r, 0, 2 * Math.PI);
+            ctx.arc(px, py, radius, 0, 2 * Math.PI);
             ctx.stroke();
 
             // Line from anchor to control point
@@ -298,32 +304,7 @@ const BeziControls = ({
       const spline1Points = getBezierSplinePoints(points[1]);
       drawBeziers(spline0Points, spline1Points);
     }
-  }, [eraser, hoverPoint, points]);
-
-  // const getNearest = (mouseX: number, mouseY: number, boundRadius: number) => {
-  //   if (points[0].length === 0) return -1;
-
-  //   let dx = mouseX - points[0][0].x;
-  //   let dy = mouseY - points[0][0].y;
-  //   let d = Math.sqrt(dx * dx + dy * dy);
-  //   let index = d <= boundRadius ? 0 : -1;
-
-  //   for (let i = 1; i < points[0].length; i++) {
-  //     dx = mouseX - points[0][i].x;
-  //     dy = mouseY - points[0][i].y;
-  //     const dist = Math.sqrt(dx * dx + dy * dy);
-  //     if (dist < d) {
-  //       d = dist;
-  //       index = i;
-  //     }
-  //   }
-
-  //   if (d <= boundRadius) {
-  //     return index;
-  //   }
-
-  //   return -1;
-  // };
+  }, [currentDragRadius, dragTings.index, eraser, hoverPoint, points]);
 
   const getNearest = (mouseX: number, mouseY: number, boundRadius: number) => {
     if (points[0].length === 0 || points[1].length === 0) {
@@ -371,32 +352,6 @@ const BeziControls = ({
     return { group: -1, index: -1 };
   };
 
-  // const handleMouseDown = (ev: React.MouseEvent<HTMLCanvasElement>) => {
-  //   const canvas = canvasRef.current;
-  //   if (!canvas) return null;
-
-  //   const rect = canvas.getBoundingClientRect();
-  //   const mouseX = ev.clientX - rect.left;
-  //   const mouseY = ev.clientY - rect.top;
-
-  //   const nearest = getNearest(mouseX, mouseY, RADIUS);
-  //   if (nearest.index !== -1) {
-  //     setDragIndex(nearest.index);
-  //     setOffsets({
-  //       x: mouseX - points[0][nearest.index].x,
-  //       y: mouseY - points[0][nearest.index].y,
-  //     });
-
-  //     if (points[0][nearest.index].child !== null) {
-  //       const j = points[0][nearest.index].child[0];
-  //       const x1 = points[0][nearest.index].x;
-  //       const x0 = points[0][j].x;
-  //       const y1 = points[0][nearest.index].y;
-  //       const y0 = points[0][j].y;
-  //       setChildDeltas({ x: x1 - x0, y: y1 - y0 });
-  //     }
-  //   }
-  // };
   const handleMouseDown = (ev: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
@@ -405,11 +360,10 @@ const BeziControls = ({
     const mouseX = ev.clientX - rect.left;
     const mouseY = ev.clientY - rect.top;
 
-    // const nearest = getNearest(mouseX, mouseY, RADIUS);
     const { group, index } = getNearest(mouseX, mouseY, RADIUS);
 
     if (group !== -1 && index !== -1) {
-      setDragIndex(index);
+      setDragTings({ index, group });
       setOffsets({
         x: mouseX - points[group][index].x,
         y: mouseY - points[group][index].y,
@@ -421,7 +375,10 @@ const BeziControls = ({
         const x0 = points[group][j].x;
         const y1 = points[group][index].y;
         const y0 = points[group][j].y;
-        setChildDeltas({ x: x1 - x0, y: y1 - y0 });
+        const dx = x1 - x0;
+        const dy = y1 - y0;
+        setChildDeltas({ x: dx, y: dy });
+        setCurrentDragRadius(Math.sqrt(dx * dx + dy * dy));
       }
     }
   };
@@ -436,44 +393,40 @@ const BeziControls = ({
     const nearest = getNearest(mouseX, mouseY, RADIUS);
     setHoverPoint(nearest);
 
-    if (dragIndex !== -1) {
-      const rect = canvas.getBoundingClientRect();
-      const mouseX = ev.clientX - rect.left;
-      const mouseY = ev.clientY - rect.top;
+    // Only proceed when dragging and we have a valid stored group
+    if (dragTings.index !== -1 && dragTings.group !== -1) {
+      const group = dragTings.group;
+      const newX = mouseX - offsets.x;
+      const newY = mouseY - offsets.y;
 
       // Update coordinates of the current point
-      const temp = points[nearest.group].map((pt, i) => {
-        if (i !== dragIndex) {
-          return pt;
-        }
-
+      const temp = points[group].map((pt, i) => {
+        if (i !== dragTings.index) return pt;
         return {
           ...pt,
-          x: mouseX - offsets.x,
-          y: mouseY - offsets.y,
+          x: newX,
+          y: newY,
         };
       });
 
       // Update coordinates of the current point's child if applicable
-      const currentPoint = points[nearest.group][dragIndex];
+      const currentPoint = temp[dragTings.index];
       if (currentPoint.child !== null) {
         const childIndex = currentPoint.child[0];
         temp[childIndex].x = currentPoint.x - childDeltas.x;
         temp[childIndex].y = currentPoint.y - childDeltas.y;
       }
 
-      if (nearest.group === 0) {
+      if (group === 0) {
         setBeziCtrlPts([temp, points[1]]);
-      }
-
-      if (nearest.group === 1) {
+      } else {
         setBeziCtrlPts([points[0], temp]);
       }
     }
   };
 
   const handleMouseUp = () => {
-    setDragIndex(-1);
+    setDragTings({ index: -1, group: -1 });
   };
 
   const left = 60;
