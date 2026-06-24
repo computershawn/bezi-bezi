@@ -12,8 +12,11 @@ import { ColorArray, CtrlPoint } from './types';
 
 function App() {
   const [backgroundIndex, setBackgroundIndex] = useState(0);
-  const [beziCtrlPts, setBeziCtrlPts] = useState<CtrlPoint[]>([]);
-  const [beziCtrlPts1, setBeziCtrlPts1] = useState<CtrlPoint[]>([]);
+  const [beziCtrlPtsWUT, setBeziCtrlPtsWUT] = useState<CtrlPoint[]>([]);
+  const [beziCtrlPts, setBeziCtrlPts] = useState<[CtrlPoint[], CtrlPoint[]]>([
+    [],
+    [],
+  ]);
   const [bgChecked, setBgChecked] = useState(true);
   const [colorChecked, setColorChecked] = useState(true);
   const [compIndex, setCompIndex] = useState(0);
@@ -27,7 +30,7 @@ function App() {
         <ControlPanel
           allColors={allColors}
           backgroundIndex={backgroundIndex}
-          beziCtrlPts={beziCtrlPts}
+          beziCtrlPts={beziCtrlPtsWUT}
           bgChecked={bgChecked}
           colorChecked={colorChecked}
           onChangeComp={setCompIndex}
@@ -40,13 +43,11 @@ function App() {
         <Artboard
           backgroundIndex={backgroundIndex}
           beziCtrlPts={beziCtrlPts}
-          beziCtrlPts1={beziCtrlPts1}
           bgChecked={bgChecked}
           colorChecked={colorChecked}
           compIndex={compIndex}
           palette={palette}
           setBeziCtrlPts={setBeziCtrlPts}
-          setBeziCtrlPts1={setBeziCtrlPts1}
         />
       </HStack>
       <Toaster />

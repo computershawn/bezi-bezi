@@ -131,12 +131,10 @@ const BeziControls = ({
   comp,
   points,
   setBeziCtrlPts,
-  setBeziCtrlPts1,
 }: {
   comp: CompValues | null;
   points: [CtrlPoint[], CtrlPoint[]];
-  setBeziCtrlPts: (pts: CtrlPoint[]) => void;
-  setBeziCtrlPts1: (pts: CtrlPoint[]) => void;
+  setBeziCtrlPts: (pts: [CtrlPoint[], CtrlPoint[]]) => void;
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const prevCompIdRef = useRef<string | null | undefined>(undefined);
@@ -179,57 +177,51 @@ const BeziControls = ({
   const userHasNoComps = !loadingComps && comps.length === 0;
 
   // Load control points from the saved composition when the selected comp changes.
-  useEffect(() => {
-    const currentCompId = comp?.id || null;
+  // useEffect(() => {
+  //   const currentCompId = comp?.id || null;
 
-    if (currentCompId !== prevCompIdRef.current) {
-      prevCompIdRef.current = currentCompId;
+  //   if (currentCompId !== prevCompIdRef.current) {
+  //     prevCompIdRef.current = currentCompId;
 
-      if (comp?.curveSetPoints) {
-        const csp = comp.curveSetPoints;
-        setBeziCtrlPts([
-          { x: csp.pt1.x, y: csp.pt1.y, child: chIdx[0] },
-          { x: csp.pt4.x, y: csp.pt4.y, child: chIdx[1] },
-          { x: csp.pt5.x, y: csp.pt5.y, child: chIdx[2] },
-          { x: csp.pt2.x, y: csp.pt2.y, child: chIdx[3] },
-          { x: csp.pt6.x, y: csp.pt6.y, child: chIdx[4] },
-          { x: csp.pt3.x, y: csp.pt3.y, child: chIdx[5] },
-        ]);
-      }
-    }
-  }, [comp?.id, comp?.curveSetPoints, setBeziCtrlPts]);
+  //     if (comp?.curveSetPoints) {
+  //       const csp = comp.curveSetPoints;
+  //       setBeziCtrlPts0([
+  //         { x: csp.pt1.x, y: csp.pt1.y, child: chIdx[0] },
+  //         { x: csp.pt4.x, y: csp.pt4.y, child: chIdx[1] },
+  //         { x: csp.pt5.x, y: csp.pt5.y, child: chIdx[2] },
+  //         { x: csp.pt2.x, y: csp.pt2.y, child: chIdx[3] },
+  //         { x: csp.pt6.x, y: csp.pt6.y, child: chIdx[4] },
+  //         { x: csp.pt3.x, y: csp.pt3.y, child: chIdx[5] },
+  //       ]);
+  //     }
+  //   }
+  // }, [comp?.id, comp?.curveSetPoints, setBeziCtrlPts0]);
 
   // Seed random control points once loading is resolved and there are no saved
   // comps and no points have been set yet (covers signed-out users and
   // signed-in users who have deleted all their compositions).
   // useEffect(() => {
-  //   if (userHasNoComps && points[0].length === 0) {
-  //     const randPts = chIdx.map((c) => ({
+  //   if (userHasNoComps && points[0].length === 0 && points[1].length === 0) {
+  //     const randPts0 = chIdx.map((c) => ({
   //       x: Math.random() * CANV_WD,
   //       y: Math.random() * CANV_HT,
   //       child: c,
   //     }));
-  //     setBeziCtrlPts(randPts);
-  //   }
-  //   if (userHasNoComps && points[1].length === 0) {
-  //     const randPts = chIdx.map((c) => ({
+  //     const randPts1 = chIdx.map((c) => ({
   //       x: Math.random() * CANV_WD,
   //       y: Math.random() * CANV_HT,
   //       child: c,
   //     }));
-  //     setBeziCtrlPts1(randPts);
+  //     setBeziCtrlPts([randPts0, randPts1]);
   //   }
-  // }, [userHasNoComps, points, setBeziCtrlPts, setBeziCtrlPts1]);
+  // }, [userHasNoComps, points, setBeziCtrlPts]);
 
   // Temporarily hard-code control point placement
   useEffect(() => {
-    if (userHasNoComps && points[0].length === 0) {
-      setBeziCtrlPts(blep0);
+  if (userHasNoComps && points[0].length === 0 && points[1].length === 0) {
+      setBeziCtrlPts([blep0, blep1]);
     }
-    if (userHasNoComps && points[1].length === 0) {
-      setBeziCtrlPts1(blep1);
-    }
-  }, [userHasNoComps, points, setBeziCtrlPts, setBeziCtrlPts1]);
+  }, [userHasNoComps, points, setBeziCtrlPts]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -471,11 +463,11 @@ const BeziControls = ({
       }
 
       if (nearest.group === 0) {
-        setBeziCtrlPts(temp);
+        setBeziCtrlPts([temp, points[1]]);
       }
 
       if (nearest.group === 1) {
-        setBeziCtrlPts1(temp);
+        setBeziCtrlPts([points[0], temp]);
       }
     }
   };
